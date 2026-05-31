@@ -1,0 +1,35 @@
+name: Automated PR Reviewer
+
+on:
+  schedule:
+    - cron: '0 8 * * *'  # Runs every day at 08:00 AM UTC
+  workflow_dispatch:      # Allows manual trigger
+
+jobs:
+  review_prs:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          pip install -r .github/scripts/requirements.txt
+
+      - name: Run PR Reviewer Script
+        env:
+          PAT: ${{ secrets.PAT }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python .github/scripts/pr_reviewer.py
