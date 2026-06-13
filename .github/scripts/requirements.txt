@@ -1,0 +1,3 @@
+requests
+PyGithub
+openai>=1.0.0
